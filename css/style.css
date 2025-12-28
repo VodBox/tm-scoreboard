@@ -410,3 +410,29 @@ noscript h1 {
 
 	cursor: pointer;
 }
+
+#clear-button {
+	position: absolute;
+	left: 32px;
+	left: 3.2rem;
+	top: 32px;
+	top: 3.2rem;
+
+	padding: 10px 20px;
+	padding: 1rem 2rem;
+
+	background: rgba(0, 0, 0, 0.5);
+	color: white;
+	border: 2px solid rgba(255, 255, 255, 0.3);
+	border-radius: 4px;
+
+	font-size: 14px;
+	font-size: 1.4rem;
+
+	cursor: pointer;
+}
+
+#clear-button:hover {
+	background: rgba(0, 0, 0, 0.7);
+	border-color: rgba(255, 255, 255, 0.5);
+}
