@@ -11,21 +11,49 @@
 	var main = document.querySelector("main");
 	var fileInput = document.querySelector("#file-input");
 	var playButton = document.querySelector("#play-button");
+	var clearButton = document.querySelector("#clear-button");
+
+	function saveState() {
+		StateManager.save(locked, contestants);
+	}
+
+	function loadState() {
+		var state = StateManager.load();
+		if (state) {
+			locked = state.locked;
+			contestants = state.contestants;
+			if (locked) {
+				document.body.classList.add("locked");
+			}
+			return true;
+		}
+		return false;
+	}
+
+	function clearState() {
+		if (confirm("Are you sure you want to clear all data? This will reset all players and scores.")) {
+			StateManager.clear();
+			var defaultState = StateManager.createDefaultState(5);
+			locked = defaultState.locked;
+			contestants = defaultState.contestants;
+			document.body.classList.remove("locked");
+			refreshContestants();
+			resize();
+		}
+	}
+
+	clearButton.addEventListener("click", clearState);
 
 	function addContestant(image) {
-		var contestant = {};
-
-		contestant.image = !!image ? image : "./images/blank.jpg";
-		contestant.score = 0;
-		contestant.oldScore = 0;
-
+		var contestant = StateManager.createDefaultContestant(image);
 		contestants.push(contestant);
-
+		saveState();
 		return contestants.length;
 	}
 
 	function removeContestant(idx) {
 		contestants.splice(idx, 1);
+		saveState();
 	}
 
 	function createContestantEl(con, id) {
@@ -56,8 +84,13 @@
 		frame.addEventListener("click", function() {
 			var cb = function(evt) {
 				if (fileInput.files && fileInput.files[0]) {
-					con.image = URL.createObjectURL(fileInput.files[0]);
-					fill.style.backgroundImage = "url(" + con.image + ")";
+					var reader = new FileReader();
+					reader.onload = function(e) {
+						con.image = e.target.result;
+						fill.style.backgroundImage = "url(" + con.image + ")";
+						saveState();
+					};
+					reader.readAsDataURL(fileInput.files[0]);
 				}
 				fileInput.removeEventListener("change", cb);
 				fileInput.value = "";
@@ -126,6 +159,7 @@
 
 			if (con.score != score) {
 				con.score = score;
+				saveState();
 				showPlay();
 			}
 		};
@@ -249,6 +283,7 @@
 			locked = true;
 			
 			document.body.classList.add("locked");
+			saveState();
 
 			resize();
 		}
@@ -286,6 +321,7 @@
 						var con = contestants[i];
 						con.oldScore = con.score;
 					}
+					saveState();
 				}
 			};
 	
@@ -296,8 +332,12 @@
 
 	playButton.addEventListener("mouseup", play);
 
-	for (var i = 0; i < 5; ++i)
-		addContestant();
+	// Try to load from localStorage, or initialize with 5 blank contestants
+	if (!loadState()) {
+		var defaultState = StateManager.createDefaultState(5);
+		contestants = defaultState.contestants;
+		saveState();
+	}
 
 	refreshContestants();
 
